@@ -8,23 +8,13 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
-    --bg: #F5F3EE;
-    --surface: #FFFFFF;
-    --surface2: #EFEDE8;
-    --border: #DDD9D0;
-    --border2: #C8C4BB;
-    --text: #1A1916;
-    --text2: #5A5750;
-    --text3: #9A978F;
-    --accent: #2D5F3F;
-    --accent-light: #E8F2EC;
-    --accent-text: #1A4028;
-    --danger: #8B2020;
-    --danger-light: #FAEAEA;
-    --warn: #7A4B0A;
-    --warn-light: #FEF3E2;
-    --radius: 10px;
-    --radius-lg: 16px;
+    --bg: #F5F3EE; --surface: #FFFFFF; --surface2: #EFEDE8;
+    --border: #DDD9D0; --border2: #C8C4BB;
+    --text: #1A1916; --text2: #5A5750; --text3: #9A978F;
+    --accent: #2D5F3F; --accent-light: #E8F2EC; --accent-text: #1A4028;
+    --danger: #8B2020; --danger-light: #FAEAEA;
+    --warn: #7A4B0A; --warn-light: #FEF3E2;
+    --radius: 10px; --radius-lg: 16px;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
@@ -36,13 +26,19 @@
   .logo-name { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
   .logo-sub { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
   .date-chip { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); display: inline-block; margin-right: 5px; }
+  .sync-dot.synced { background: var(--accent); }
+  .sync-dot.syncing { background: var(--warn); animation: pulse 1s infinite; }
+  .sync-dot.error { background: var(--danger); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .sync-label { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text3); }
   .tabs { display: flex; gap: 4px; background: var(--surface2); border-radius: var(--radius); padding: 4px; margin-bottom: 1.5rem; width: fit-content; }
   .tab { padding: 7px 18px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; background: transparent; color: var(--text2); transition: all .15s; }
   .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   .tab:hover:not(.active) { color: var(--text); }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; }
   .card + .card { margin-top: 1rem; }
-  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
   .card-title { font-size: 13px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.6px; font-family: 'DM Mono', monospace; }
   .emp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
   .emp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; transition: border-color .15s; }
@@ -67,6 +63,7 @@
   .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: all .15s; font-family: 'Sora', sans-serif; }
   .btn:hover { background: var(--surface2); border-color: var(--border2); }
   .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
   .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
   .btn-primary:hover { background: #245233; border-color: #245233; }
   .btn-danger { background: var(--danger-light); color: var(--danger); border-color: #f0b4b4; }
@@ -75,7 +72,7 @@
   .btn-full { width: 100%; text-align: center; }
   .admin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
   .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
-  .stat-num { font-size: 28px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text); }
+  .stat-num { font-size: 28px; font-weight: 600; font-family: 'DM Mono', monospace; }
   .stat-label { font-size: 11px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
   .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
   .filter-row select, .filter-row input[type="month"] { padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; background: var(--surface); color: var(--text); font-family: 'Sora', sans-serif; cursor: pointer; }
@@ -87,8 +84,7 @@
   .holiday-list { display: flex; flex-direction: column; gap: 8px; }
   .holiday-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
   .holiday-date { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); }
-  .holiday-name { font-size: 13px; font-weight: 500; }
-  .add-holiday { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .add-holiday { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
   .add-holiday input[type="date"], .add-holiday input[type="text"] { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; font-family: 'Sora', sans-serif; font-size: 13px; background: var(--surface); color: var(--text); min-width: 100px; }
   .add-holiday input:focus { outline: none; border-color: var(--accent); }
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; align-items: center; justify-content: center; }
@@ -108,8 +104,11 @@
   .manage-emp-row input:focus { outline: none; border-color: var(--accent); }
   .admin-locked { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; text-align: center; gap: 1rem; }
   .lock-icon { width: 52px; height: 52px; background: var(--surface2); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .pin-display { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; margin-top: 8px; }
+  .pin-display { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
   .export-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; gap: 1rem; }
+  .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
   @media (max-width: 600px) {
     .admin-grid { grid-template-columns: repeat(2, 1fr); }
     .emp-grid { grid-template-columns: 1fr; }
@@ -129,7 +128,13 @@
         <div class="logo-sub">Daily Attendance System</div>
       </div>
     </div>
-    <div class="date-chip" id="live-date"></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center">
+        <span class="sync-dot" id="sync-dot"></span>
+        <span class="sync-label" id="sync-label">Connecting...</span>
+      </div>
+      <div class="date-chip" id="live-date"></div>
+    </div>
   </header>
 
   <div class="tabs">
@@ -138,7 +143,9 @@
   </div>
 
   <div class="section active" id="section-attendance">
-    <div id="emp-grid-container" class="emp-grid"></div>
+    <div id="emp-grid-container" class="emp-grid">
+      <div class="loading-screen"><div class="spinner"></div><div style="color:var(--text3);font-size:13px">Loading...</div></div>
+    </div>
   </div>
 
   <div class="section" id="section-admin">
@@ -156,7 +163,6 @@
 
     <div id="admin-panel" style="display:none">
       <div class="admin-grid" id="stats-grid"></div>
-
       <div class="card">
         <div class="card-head">
           <span class="card-title">Attendance Log</span>
@@ -166,32 +172,26 @@
           </div>
         </div>
         <div class="filter-row">
-          <select id="filter-emp" onchange="renderTable()">
-            <option value="">All employees</option>
-          </select>
+          <select id="filter-emp" onchange="renderTable()"><option value="">All employees</option></select>
           <input type="month" id="filter-month" onchange="renderTable()">
         </div>
         <div style="overflow-x:auto">
           <table class="att-table">
-            <thead><tr>
-              <th>Employee</th><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Status</th>
-            </tr></thead>
+            <thead><tr><th>Employee</th><th>Date</th><th>Clock In</th><th>Clock Out</th><th>Hours</th><th>Status</th></tr></thead>
             <tbody id="att-tbody"></tbody>
           </table>
         </div>
       </div>
-
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem">
         <div class="card">
           <div class="card-head"><span class="card-title">Holidays</span></div>
-          <div class="add-holiday" style="margin-bottom:1rem">
+          <div class="add-holiday">
             <input type="date" id="h-date">
             <input type="text" id="h-name" placeholder="Holiday name">
             <button class="btn btn-sm btn-primary" onclick="addHoliday()">Add</button>
           </div>
           <div class="holiday-list" id="holiday-list"></div>
         </div>
-
         <div class="card">
           <div class="card-head"><span class="card-title">Settings</span></div>
           <div style="margin-bottom:1.5rem">
@@ -205,7 +205,7 @@
               <input type="password" id="new-pin" placeholder="New PIN (4 digits)" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-family:'Sora',sans-serif;font-size:13px;background:var(--surface);color:var(--text)">
               <button class="btn btn-sm btn-primary" onclick="changePin()">Save</button>
             </div>
-            <div id="pin-msg" style="font-size:12px;color:var(--accent);margin-top:4px;min-height:16px"></div>
+            <div id="pin-msg" style="font-size:12px;margin-top:4px;min-height:16px"></div>
           </div>
         </div>
       </div>
@@ -226,119 +226,171 @@
   </div>
 </div>
 
-<script>
-const STORAGE_KEY = 'attendtrack_v1';
-let adminUnlocked = false;
+<!-- Firebase -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-function loadData() {
+const firebaseConfig = {
+  apiKey: "AIzaSyCPWlWlnomfdfE42UA9aocL3I_uJKELyzc",
+  authDomain: "attendancetracker-e8490.firebaseapp.com",
+  projectId: "attendancetracker-e8490",
+  storageBucket: "attendancetracker-e8490.firebasestorage.app",
+  messagingSenderId: "89867328047",
+  appId: "1:89867328047:web:766e509dcbcabce96244da"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const REF = doc(db, "attendtrack", "data");
+
+let adminUnlocked = false;
+let cache = null;
+
+function setSyncStatus(status) {
+  const dot = document.getElementById("sync-dot");
+  const label = document.getElementById("sync-label");
+  dot.className = "sync-dot " + status;
+  label.textContent = status === "synced" ? "Synced" : status === "syncing" ? "Saving..." : "Offline";
+}
+
+async function getData() {
+  if (cache) return cache;
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
-  } catch(e) {}
+    const snap = await getDoc(REF);
+    if (snap.exists()) {
+      cache = snap.data();
+    } else {
+      cache = defaultData();
+      await setDoc(REF, cache);
+    }
+  } catch(e) {
+    cache = defaultData();
+  }
+  return cache;
+}
+
+async function saveData(d) {
+  cache = d;
+  setSyncStatus("syncing");
+  try {
+    await setDoc(REF, d);
+    setSyncStatus("synced");
+  } catch(e) {
+    setSyncStatus("error");
+  }
+}
+
+function defaultData() {
   return {
-    pin: '1234',
+    pin: "1234",
     employees: [
-      { id: 'e1', name: 'Rahul Sharma', role: 'Manager', av: 'av-a' },
-      { id: 'e2', name: 'Priya Singh', role: 'Designer', av: 'av-b' },
-      { id: 'e3', name: 'Arjun Mehta', role: 'Developer', av: 'av-c' }
+      { id: "e1", name: "Rahul Sharma", role: "Manager", av: "av-a" },
+      { id: "e2", name: "Priya Singh", role: "Designer", av: "av-b" },
+      { id: "e3", name: "Arjun Mehta", role: "Developer", av: "av-c" }
     ],
     attendance: [],
     holidays: []
   };
 }
 
-function saveData(d) { localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
-function getData() { return loadData(); }
+// Live sync — when any device changes data, all devices update
+onSnapshot(REF, (snap) => {
+  if (snap.exists()) {
+    cache = snap.data();
+    setSyncStatus("synced");
+    renderEmployees();
+    if (adminUnlocked) renderAdmin();
+  }
+}, () => setSyncStatus("error"));
 
-function today() { return new Date().toLocaleDateString('en-CA'); }
-function nowTime() { return new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }); }
+function today() { return new Date().toLocaleDateString("en-CA"); }
+function nowTime() { return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }); }
 
 function initLiveDate() {
-  const el = document.getElementById('live-date');
+  const el = document.getElementById("live-date");
   function update() {
-    el.textContent = new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    el.textContent = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
   }
-  update();
-  setInterval(update, 60000);
+  update(); setInterval(update, 60000);
 }
 
-function switchTab(tab, btn) {
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.getElementById('section-' + tab).classList.add('active');
-  btn.classList.add('active');
-  if (tab === 'admin') renderAdmin();
-}
+window.switchTab = function(tab, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.getElementById("section-" + tab).classList.add("active");
+  btn.classList.add("active");
+  if (tab === "admin") renderAdmin();
+};
 
 function getInitials(name) {
-  return name.split(' ').map(p => p[0]).join('').slice(0, 2).toUpperCase();
+  return name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
 }
 
 function isHoliday(dateStr) {
-  return getData().holidays.find(h => h.date === dateStr);
+  if (!cache) return null;
+  return cache.holidays.find(h => h.date === dateStr);
 }
 
 function getTodayRecord(empId) {
-  return getData().attendance.find(r => r.empId === empId && r.date === today());
+  if (!cache) return null;
+  return cache.attendance.find(r => r.empId === empId && r.date === today());
 }
 
 function calcHours(inT, outT) {
   if (!inT || !outT) return null;
   function toMins(t) {
-    const match = t.match(/(\d+):(\d+)\s*(AM|PM)/i);
-    if (!match) return 0;
-    let h = parseInt(match[1]), m = parseInt(match[2]);
-    const mer = match[3].toUpperCase();
-    if (mer === 'PM' && h !== 12) h += 12;
-    if (mer === 'AM' && h === 12) h = 0;
-    return h * 60 + m;
+    const m = t.match(/(\d+):(\d+)\s*(AM|PM)/i);
+    if (!m) return 0;
+    let h = parseInt(m[1]), mn = parseInt(m[2]);
+    const mer = m[3].toUpperCase();
+    if (mer === "PM" && h !== 12) h += 12;
+    if (mer === "AM" && h === 12) h = 0;
+    return h * 60 + mn;
   }
   const diff = toMins(outT) - toMins(inT);
   if (diff <= 0) return null;
-  const h = Math.floor(diff / 60), m = diff % 60;
-  return h + 'h' + (m > 0 ? ' ' + m + 'm' : '');
+  const h = Math.floor(diff / 60), mn = diff % 60;
+  return h + "h" + (mn > 0 ? " " + mn + "m" : "");
 }
 
-function clockIn(empId) {
-  const d = getData();
+window.clockIn = async function(empId) {
+  const d = await getData();
   const t = today();
   if (isHoliday(t)) return;
-  if (!d.attendance.find(r => r.empId === empId && r.date === t)) {
-    d.attendance.push({ empId, date: t, clockIn: nowTime(), clockOut: null });
-    saveData(d);
-    renderEmployees();
-  }
-}
+  if (d.attendance.find(r => r.empId === empId && r.date === t)) return;
+  d.attendance.push({ empId, date: t, clockIn: nowTime(), clockOut: null });
+  await saveData(d);
+  renderEmployees();
+};
 
-function clockOut(empId) {
-  const d = getData();
+window.clockOut = async function(empId) {
+  const d = await getData();
   const rec = d.attendance.find(r => r.empId === empId && r.date === today());
   if (rec && !rec.clockOut) {
     rec.clockOut = nowTime();
-    saveData(d);
+    await saveData(d);
     renderEmployees();
   }
-}
+};
 
 function renderEmployees() {
-  const d = getData();
-  const cont = document.getElementById('emp-grid-container');
+  const d = cache;
+  const cont = document.getElementById("emp-grid-container");
+  if (!d) return;
   const holiday = isHoliday(today());
-  const avColors = ['av-a', 'av-b', 'av-c'];
-
+  const avColors = ["av-a", "av-b", "av-c"];
   if (!d.employees.length) {
     cont.innerHTML = '<div class="empty">No employees configured. Go to Admin Panel to add employees.</div>';
     return;
   }
-
   cont.innerHTML = d.employees.map((emp, i) => {
     const rec = getTodayRecord(emp.id);
     const avClass = emp.av || avColors[i % 3];
-    let statusClass = 's-out', statusText = 'Not clocked in';
-
-    if (holiday) { statusClass = 's-holiday'; statusText = 'Holiday'; }
-    else if (rec && rec.clockOut) { statusClass = 's-in'; statusText = 'Done for today'; }
-    else if (rec && rec.clockIn) { statusClass = 's-in'; statusText = 'Clocked in'; }
+    let statusClass = "s-out", statusText = "Not clocked in";
+    if (holiday) { statusClass = "s-holiday"; statusText = "Holiday"; }
+    else if (rec && rec.clockOut) { statusClass = "s-in"; statusText = "Done for today"; }
+    else if (rec && rec.clockIn) { statusClass = "s-in"; statusText = "Clocked in"; }
 
     let timeLog = '<div class="time-log">';
     if (rec) {
@@ -364,267 +416,220 @@ function renderEmployees() {
       btns = '<div style="text-align:center;font-size:12px;color:var(--text3);padding:8px">Attendance marked</div>';
     }
 
-    return '<div class="emp-card"><div class="emp-top"><div class="avatar ' + avClass + '">' + getInitials(emp.name) + '</div><div class="emp-info"><div class="emp-name">' + emp.name + '</div><div class="emp-role">' + (emp.role || 'Employee') + '</div></div><span class="status-badge ' + statusClass + '">' + statusText + '</span></div>' + timeLog + btns + '</div>';
-  }).join('');
+    return '<div class="emp-card"><div class="emp-top"><div class="avatar ' + avClass + '">' + getInitials(emp.name) + '</div><div class="emp-info"><div class="emp-name">' + emp.name + '</div><div class="emp-role">' + (emp.role || "Employee") + '</div></div><span class="status-badge ' + statusClass + '">' + statusText + '</span></div>' + timeLog + btns + '</div>';
+  }).join("");
 }
 
-function openAdminLogin() {
-  document.getElementById('pin-input').value = '';
-  document.getElementById('pin-err').textContent = '';
-  document.getElementById('login-modal').classList.add('open');
-  setTimeout(function() { document.getElementById('pin-input').focus(); }, 100);
-}
+window.openAdminLogin = function() {
+  document.getElementById("pin-input").value = "";
+  document.getElementById("pin-err").textContent = "";
+  document.getElementById("login-modal").classList.add("open");
+  setTimeout(() => document.getElementById("pin-input").focus(), 100);
+};
 
-function closeLoginModal() {
-  document.getElementById('login-modal').classList.remove('open');
-}
+window.closeLoginModal = function() {
+  document.getElementById("login-modal").classList.remove("open");
+};
 
-function submitPin() {
-  const d = getData();
-  const entered = document.getElementById('pin-input').value.trim();
+window.submitPin = async function() {
+  const d = await getData();
+  const entered = document.getElementById("pin-input").value.trim();
   if (entered === d.pin) {
     adminUnlocked = true;
     closeLoginModal();
     renderAdmin();
   } else {
-    document.getElementById('pin-err').textContent = 'Incorrect PIN. Try again.';
-    document.getElementById('pin-input').value = '';
-    document.getElementById('pin-input').focus();
+    document.getElementById("pin-err").textContent = "Incorrect PIN. Try again.";
+    document.getElementById("pin-input").value = "";
+    document.getElementById("pin-input").focus();
   }
-}
+};
 
-function logoutAdmin() {
+window.logoutAdmin = function() {
   adminUnlocked = false;
-  document.getElementById('admin-panel').style.display = 'none';
-  document.getElementById('admin-locked-view').style.display = 'flex';
-}
+  document.getElementById("admin-panel").style.display = "none";
+  document.getElementById("admin-locked-view").style.display = "flex";
+};
 
 function renderAdmin() {
   if (!adminUnlocked) return;
-  document.getElementById('admin-locked-view').style.display = 'none';
-  document.getElementById('admin-panel').style.display = 'block';
-  const monthInput = document.getElementById('filter-month');
-  if (!monthInput.value) {
+  document.getElementById("admin-locked-view").style.display = "none";
+  document.getElementById("admin-panel").style.display = "block";
+  const mi = document.getElementById("filter-month");
+  if (!mi.value) {
     const now = new Date();
-    monthInput.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    mi.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
   }
-  renderStats();
-  renderTable();
-  renderHolidays();
-  renderEmployeeManagement();
-  populateFilterEmp();
+  renderStats(); renderTable(); renderHolidays(); renderEmployeeManagement(); populateFilterEmp();
 }
 
 function renderStats() {
-  const d = getData();
+  const d = cache; if (!d) return;
   const t = today();
-  const monthFilter = document.getElementById('filter-month') ? document.getElementById('filter-month').value : '';
-  const todayRecs = d.attendance.filter(r => r.date === t && r.clockIn);
-  const monthRecs = d.attendance.filter(r => r.date.startsWith(monthFilter));
-  const holidaysThisMonth = d.holidays.filter(h => monthFilter && h.date.startsWith(monthFilter)).length;
-
-  document.getElementById('stats-grid').innerHTML =
+  const mf = document.getElementById("filter-month") ? document.getElementById("filter-month").value : "";
+  const presentToday = d.attendance.filter(r => r.date === t && r.clockIn).length;
+  const monthRecs = d.attendance.filter(r => r.date.startsWith(mf)).length;
+  const holidaysMonth = d.holidays.filter(h => mf && h.date.startsWith(mf)).length;
+  document.getElementById("stats-grid").innerHTML =
     '<div class="stat-card"><div class="stat-num">' + d.employees.length + '</div><div class="stat-label">Total Employees</div></div>' +
-    '<div class="stat-card"><div class="stat-num" style="color:var(--accent)">' + todayRecs.length + '</div><div class="stat-label">Present Today</div></div>' +
-    '<div class="stat-card"><div class="stat-num">' + monthRecs.length + '</div><div class="stat-label">Records This Month</div></div>' +
-    '<div class="stat-card"><div class="stat-num" style="color:var(--warn)">' + holidaysThisMonth + '</div><div class="stat-label">Holidays This Month</div></div>';
+    '<div class="stat-card"><div class="stat-num" style="color:var(--accent)">' + presentToday + '</div><div class="stat-label">Present Today</div></div>' +
+    '<div class="stat-card"><div class="stat-num">' + monthRecs + '</div><div class="stat-label">Records This Month</div></div>' +
+    '<div class="stat-card"><div class="stat-num" style="color:var(--warn)">' + holidaysMonth + '</div><div class="stat-label">Holidays This Month</div></div>';
 }
 
 function populateFilterEmp() {
-  const d = getData();
-  const sel = document.getElementById('filter-emp');
+  const d = cache; if (!d) return;
+  const sel = document.getElementById("filter-emp");
   const cur = sel.value;
-  sel.innerHTML = '<option value="">All employees</option>' + d.employees.map(e => '<option value="' + e.id + '"' + (cur === e.id ? ' selected' : '') + '>' + e.name + '</option>').join('');
+  sel.innerHTML = '<option value="">All employees</option>' + d.employees.map(e => '<option value="' + e.id + '"' + (cur === e.id ? " selected" : "") + ">" + e.name + "</option>").join("");
 }
 
 function renderTable() {
-  const d = getData();
-  const empFilter = document.getElementById('filter-emp') ? document.getElementById('filter-emp').value : '';
-  const monthFilter = document.getElementById('filter-month') ? document.getElementById('filter-month').value : '';
+  const d = cache; if (!d) return;
+  const empFilter = document.getElementById("filter-emp") ? document.getElementById("filter-emp").value : "";
+  const mf = document.getElementById("filter-month") ? document.getElementById("filter-month").value : "";
   const empMap = {};
   d.employees.forEach(e => { empMap[e.id] = e; });
-
-  let recs = d.attendance.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
+  let recs = d.attendance.slice().sort((a, b) => b.date.localeCompare(a.date));
   if (empFilter) recs = recs.filter(r => r.empId === empFilter);
-  if (monthFilter) recs = recs.filter(r => r.date.startsWith(monthFilter));
-
-  const tbody = document.getElementById('att-tbody');
-  if (!recs.length) {
-    tbody.innerHTML = '<tr><td colspan="6" class="empty">No records found</td></tr>';
-    renderStats();
-    return;
-  }
-
-  tbody.innerHTML = recs.map(function(r) {
-    const emp = empMap[r.empId] || { name: r.empId, role: '', av: 'av-a' };
+  if (mf) recs = recs.filter(r => r.date.startsWith(mf));
+  const tbody = document.getElementById("att-tbody");
+  if (!recs.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No records found</td></tr>'; renderStats(); return; }
+  tbody.innerHTML = recs.map(r => {
+    const emp = empMap[r.empId] || { name: r.empId, role: "", av: "av-a" };
     const hrs = calcHours(r.clockIn, r.clockOut);
-    const holiday = isHoliday(r.date);
-    const dateStr = new Date(r.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    const status = holiday
-      ? '<span class="status-badge s-holiday">Holiday</span>'
-      : r.clockOut
-        ? '<span class="status-badge s-in">Complete</span>'
-        : r.clockIn
-          ? '<span class="status-badge" style="background:var(--warn-light);color:var(--warn)">In progress</span>'
-          : '<span class="status-badge s-out">Absent</span>';
-
-    return '<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar ' + (emp.av || 'av-a') + '" style="width:28px;height:28px;font-size:10px">' + getInitials(emp.name) + '</div>' + emp.name + '</div></td>' +
-      '<td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + dateStr + '</span></td>' +
-      '<td><span style="font-family:\'DM Mono\',monospace;font-size:12px;color:var(--accent)">' + (r.clockIn || '—') + '</span></td>' +
-      '<td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + (r.clockOut || '—') + '</span></td>' +
-      '<td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + (hrs || '—') + '</span></td>' +
-      '<td>' + status + '</td></tr>';
-  }).join('');
-
+    const holiday = d.holidays.find(h => h.date === r.date);
+    const dateStr = new Date(r.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const status = holiday ? '<span class="status-badge s-holiday">Holiday</span>' :
+      r.clockOut ? '<span class="status-badge s-in">Complete</span>' :
+      r.clockIn ? '<span class="status-badge" style="background:var(--warn-light);color:var(--warn)">In progress</span>' :
+      '<span class="status-badge s-out">Absent</span>';
+    return '<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar ' + (emp.av || "av-a") + '" style="width:28px;height:28px;font-size:10px">' + getInitials(emp.name) + '</div>' + emp.name + '</div></td><td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + dateStr + '</span></td><td><span style="font-family:\'DM Mono\',monospace;font-size:12px;color:var(--accent)">' + (r.clockIn || "—") + '</span></td><td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + (r.clockOut || "—") + '</span></td><td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + (hrs || "—") + '</span></td><td>' + status + '</td></tr>';
+  }).join("");
   renderStats();
 }
 
 function renderHolidays() {
-  const d = getData();
-  const list = document.getElementById('holiday-list');
-  if (!d.holidays.length) {
-    list.innerHTML = '<div class="empty">No holidays added yet</div>';
-    return;
-  }
-  const sorted = d.holidays.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
-  list.innerHTML = sorted.map(function(h, i) {
-    const dateStr = new Date(h.date + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-    return '<div class="holiday-item"><div><div class="holiday-name">' + h.name + '</div><div class="holiday-date">' + dateStr + '</div></div><button class="btn btn-sm btn-danger" onclick="removeHoliday(' + i + ')">Remove</button></div>';
-  }).join('');
+  const d = cache; if (!d) return;
+  const list = document.getElementById("holiday-list");
+  if (!d.holidays.length) { list.innerHTML = '<div class="empty">No holidays added yet</div>'; return; }
+  list.innerHTML = d.holidays.slice().sort((a, b) => a.date.localeCompare(b.date)).map((h, i) => {
+    const dateStr = new Date(h.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    return '<div class="holiday-item"><div><div style="font-size:13px;font-weight:500">' + h.name + '</div><div class="holiday-date">' + dateStr + '</div></div><button class="btn btn-sm btn-danger" onclick="removeHoliday(' + i + ')">Remove</button></div>';
+  }).join("");
 }
 
-function addHoliday() {
-  const date = document.getElementById('h-date').value;
-  const name = document.getElementById('h-name').value.trim();
-  if (!date || !name) { alert('Please enter both date and holiday name.'); return; }
-  const d = getData();
-  if (d.holidays.find(h => h.date === date)) { alert('Holiday already exists for this date.'); return; }
-  d.holidays.push({ date: date, name: name });
-  saveData(d);
-  document.getElementById('h-date').value = '';
-  document.getElementById('h-name').value = '';
-  renderHolidays();
-  renderEmployees();
-}
+window.addHoliday = async function() {
+  const date = document.getElementById("h-date").value;
+  const name = document.getElementById("h-name").value.trim();
+  if (!date || !name) { alert("Please enter both date and holiday name."); return; }
+  const d = await getData();
+  if (d.holidays.find(h => h.date === date)) { alert("Holiday already exists for this date."); return; }
+  d.holidays.push({ date, name });
+  await saveData(d);
+  document.getElementById("h-date").value = "";
+  document.getElementById("h-name").value = "";
+  renderHolidays(); renderEmployees();
+};
 
-function removeHoliday(idx) {
-  const d = getData();
-  const sorted = d.holidays.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+window.removeHoliday = async function(idx) {
+  const d = await getData();
+  const sorted = d.holidays.slice().sort((a, b) => a.date.localeCompare(b.date));
   const target = sorted[idx];
   d.holidays = d.holidays.filter(h => !(h.date === target.date && h.name === target.name));
-  saveData(d);
-  renderHolidays();
-  renderEmployees();
-}
+  await saveData(d);
+  renderHolidays(); renderEmployees();
+};
 
 function renderEmployeeManagement() {
-  const d = getData();
-  document.getElementById('emp-manage-list').innerHTML = d.employees.map(function(emp, i) {
-    return '<div class="manage-emp-row"><input value="' + emp.name + '" onchange="updateEmpName(' + i + ', this.value)" placeholder="Name"><input value="' + (emp.role || '') + '" onchange="updateEmpRole(' + i + ', this.value)" placeholder="Role" style="max-width:120px"><button class="btn btn-sm btn-danger" onclick="removeEmployee(' + i + ')">X</button></div>';
-  }).join('');
+  const d = cache; if (!d) return;
+  document.getElementById("emp-manage-list").innerHTML = d.employees.map((emp, i) =>
+    '<div class="manage-emp-row"><input value="' + emp.name + '" onchange="updateEmpName(' + i + ', this.value)" placeholder="Name"><input value="' + (emp.role || "") + '" onchange="updateEmpRole(' + i + ', this.value)" placeholder="Role" style="max-width:120px"><button class="btn btn-sm btn-danger" onclick="removeEmployee(' + i + ')">X</button></div>'
+  ).join("");
 }
 
-function updateEmpName(i, val) {
-  const d = getData(); d.employees[i].name = val; saveData(d); renderEmployees();
-}
-function updateEmpRole(i, val) {
-  const d = getData(); d.employees[i].role = val; saveData(d);
-}
-function removeEmployee(i) {
-  if (!confirm('Remove this employee? Their attendance records will remain.')) return;
-  const d = getData(); d.employees.splice(i, 1); saveData(d);
+window.updateEmpName = async function(i, val) {
+  const d = await getData(); d.employees[i].name = val; await saveData(d); renderEmployees();
+};
+window.updateEmpRole = async function(i, val) {
+  const d = await getData(); d.employees[i].role = val; await saveData(d);
+};
+window.removeEmployee = async function(i) {
+  if (!confirm("Remove this employee? Their attendance records will remain.")) return;
+  const d = await getData(); d.employees.splice(i, 1); await saveData(d);
   renderEmployeeManagement(); renderEmployees(); populateFilterEmp();
-}
-function addEmployee() {
-  const d = getData();
-  const avColors = ['av-a', 'av-b', 'av-c'];
-  d.employees.push({ id: 'e' + Date.now(), name: 'New Employee', role: 'Staff', av: avColors[d.employees.length % 3] });
-  saveData(d);
+};
+window.addEmployee = async function() {
+  const d = await getData();
+  const avColors = ["av-a", "av-b", "av-c"];
+  d.employees.push({ id: "e" + Date.now(), name: "New Employee", role: "Staff", av: avColors[d.employees.length % 3] });
+  await saveData(d);
   renderEmployeeManagement(); renderEmployees(); populateFilterEmp();
-}
+};
 
-function changePin() {
-  const newPin = document.getElementById('new-pin').value.trim();
-  const msg = document.getElementById('pin-msg');
-  if (!/^\d{4}$/.test(newPin)) {
-    msg.style.color = 'var(--danger)'; msg.textContent = 'PIN must be exactly 4 digits.'; return;
-  }
-  const d = getData(); d.pin = newPin; saveData(d);
-  document.getElementById('new-pin').value = '';
-  msg.style.color = 'var(--accent)'; msg.textContent = 'PIN updated successfully.';
-  setTimeout(function() { msg.textContent = ''; }, 3000);
-}
+window.changePin = async function() {
+  const newPin = document.getElementById("new-pin").value.trim();
+  const msg = document.getElementById("pin-msg");
+  if (!/^\d{4}$/.test(newPin)) { msg.style.color = "var(--danger)"; msg.textContent = "PIN must be exactly 4 digits."; return; }
+  const d = await getData(); d.pin = newPin; await saveData(d);
+  document.getElementById("new-pin").value = "";
+  msg.style.color = "var(--accent)"; msg.textContent = "PIN updated successfully.";
+  setTimeout(() => { msg.textContent = ""; }, 3000);
+};
 
-function exportExcel() {
-  const d = getData();
+window.exportExcel = async function() {
+  const d = await getData();
   const empMap = {};
-  d.employees.forEach(function(e) { empMap[e.id] = e; });
+  d.employees.forEach(e => { empMap[e.id] = e; });
   const wb = XLSX.utils.book_new();
 
-  // Sheet 1: Attendance Log
-  var attRows = [['Employee', 'Role', 'Date', 'Day', 'Clock In', 'Clock Out', 'Hours Worked', 'Status']];
-  var sorted = d.attendance.slice().sort(function(a, b) { return b.date.localeCompare(a.date); });
-  sorted.forEach(function(r) {
-    var emp = empMap[r.empId] || { name: r.empId, role: '' };
-    var dateObj = new Date(r.date + 'T00:00:00');
-    var dayName = dateObj.toLocaleDateString('en-IN', { weekday: 'long' });
-    var dateStr = dateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-    var hrs = calcHours(r.clockIn, r.clockOut);
-    var holiday = d.holidays.find(function(h) { return h.date === r.date; });
-    var status = holiday ? 'Holiday' : r.clockOut ? 'Present' : r.clockIn ? 'In Progress' : 'Absent';
-    attRows.push([emp.name, emp.role || '', dateStr, dayName, r.clockIn || '', r.clockOut || '', hrs || '', status]);
+  var attRows = [["Employee","Role","Date","Day","Clock In","Clock Out","Hours Worked","Status"]];
+  d.attendance.slice().sort((a,b) => b.date.localeCompare(a.date)).forEach(r => {
+    var emp = empMap[r.empId] || { name: r.empId, role: "" };
+    var dateObj = new Date(r.date + "T00:00:00");
+    var holiday = d.holidays.find(h => h.date === r.date);
+    var status = holiday ? "Holiday" : r.clockOut ? "Present" : r.clockIn ? "In Progress" : "Absent";
+    attRows.push([emp.name, emp.role||"", dateObj.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}), dateObj.toLocaleDateString("en-IN",{weekday:"long"}), r.clockIn||"", r.clockOut||"", calcHours(r.clockIn,r.clockOut)||"", status]);
   });
   var ws1 = XLSX.utils.aoa_to_sheet(attRows);
-  ws1['!cols'] = [22, 14, 14, 12, 10, 10, 14, 12].map(function(w) { return { wch: w }; });
-  XLSX.utils.book_append_sheet(wb, ws1, 'Attendance Log');
+  ws1["!cols"] = [22,14,14,12,10,10,14,12].map(w => ({ wch: w }));
+  XLSX.utils.book_append_sheet(wb, ws1, "Attendance Log");
 
-  // Sheet 2: Monthly Summary
   var months = {};
-  d.attendance.forEach(function(r) {
-    var mo = r.date.slice(0, 7);
-    if (!months[mo]) months[mo] = {};
-    var emp = empMap[r.empId];
-    if (!emp) return;
-    if (!months[mo][emp.name]) months[mo][emp.name] = { present: 0, hours: 0 };
+  d.attendance.forEach(r => {
+    var mo = r.date.slice(0,7); if (!months[mo]) months[mo] = {};
+    var emp = empMap[r.empId]; if (!emp) return;
+    if (!months[mo][emp.name]) months[mo][emp.name] = { present:0, hours:0 };
     if (r.clockIn) months[mo][emp.name].present++;
     var h = calcHours(r.clockIn, r.clockOut);
-    if (h) {
-      var match = h.match(/(\d+)h(?:\s*(\d+)m)?/);
-      if (match) months[mo][emp.name].hours += parseInt(match[1]) + (parseInt(match[2] || 0) / 60);
-    }
+    if (h) { var m = h.match(/(\d+)h(?:\s*(\d+)m)?/); if (m) months[mo][emp.name].hours += parseInt(m[1]) + (parseInt(m[2]||0)/60); }
   });
-  var sumRows = [['Month', 'Employee', 'Days Present', 'Total Hours']];
-  Object.keys(months).sort().reverse().forEach(function(mo) {
-    Object.keys(months[mo]).forEach(function(name) {
-      var rec = months[mo][name];
-      var parts = mo.split('-');
-      var moLabel = new Date(+parts[0], +parts[1] - 1, 1).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
-      sumRows.push([moLabel, name, rec.present, Math.round(rec.hours * 10) / 10]);
+  var sumRows = [["Month","Employee","Days Present","Total Hours"]];
+  Object.keys(months).sort().reverse().forEach(mo => {
+    Object.keys(months[mo]).forEach(name => {
+      var p = mo.split("-");
+      sumRows.push([new Date(+p[0],+p[1]-1,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"}), name, months[mo][name].present, Math.round(months[mo][name].hours*10)/10]);
     });
   });
   var ws2 = XLSX.utils.aoa_to_sheet(sumRows);
-  ws2['!cols'] = [20, 22, 14, 12].map(function(w) { return { wch: w }; });
-  XLSX.utils.book_append_sheet(wb, ws2, 'Monthly Summary');
+  ws2["!cols"] = [20,22,14,12].map(w => ({ wch: w }));
+  XLSX.utils.book_append_sheet(wb, ws2, "Monthly Summary");
 
-  // Sheet 3: Holidays
-  var holRows = [['Date', 'Day', 'Holiday Name']];
-  d.holidays.slice().sort(function(a, b) { return a.date.localeCompare(b.date); }).forEach(function(h) {
-    var dateObj = new Date(h.date + 'T00:00:00');
-    holRows.push([
-      dateObj.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
-      dateObj.toLocaleDateString('en-IN', { weekday: 'long' }),
-      h.name
-    ]);
+  var holRows = [["Date","Day","Holiday Name"]];
+  d.holidays.slice().sort((a,b) => a.date.localeCompare(b.date)).forEach(h => {
+    var o = new Date(h.date+"T00:00:00");
+    holRows.push([o.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}), o.toLocaleDateString("en-IN",{weekday:"long"}), h.name]);
   });
   var ws3 = XLSX.utils.aoa_to_sheet(holRows);
-  ws3['!cols'] = [16, 14, 24].map(function(w) { return { wch: w }; });
-  XLSX.utils.book_append_sheet(wb, ws3, 'Holidays');
+  ws3["!cols"] = [16,14,24].map(w => ({ wch: w }));
+  XLSX.utils.book_append_sheet(wb, ws3, "Holidays");
 
-  XLSX.writeFile(wb, 'attendance_' + today() + '.xlsx');
-}
+  XLSX.writeFile(wb, "attendance_" + today() + ".xlsx");
+};
 
+// Init
 initLiveDate();
-renderEmployees();
+getData().then(() => renderEmployees());
 </script>
 </body>
 </html>
