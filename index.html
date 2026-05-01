@@ -3,116 +3,116 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AttendTrack — Daily Attendance</title>
+<title>AttendTrack</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
-    --bg: #F5F3EE; --surface: #FFFFFF; --surface2: #EFEDE8;
-    --border: #DDD9D0; --border2: #C8C4BB;
-    --text: #1A1916; --text2: #5A5750; --text3: #9A978F;
-    --accent: #2D5F3F; --accent-light: #E8F2EC; --accent-text: #1A4028;
-    --danger: #8B2020; --danger-light: #FAEAEA;
-    --warn: #7A4B0A; --warn-light: #FEF3E2;
-    --radius: 10px; --radius-lg: 16px;
+    --bg:#F5F3EE;--surface:#fff;--surface2:#EFEDE8;--border:#DDD9D0;--border2:#C8C4BB;
+    --text:#1A1916;--text2:#5A5750;--text3:#9A978F;
+    --accent:#2D5F3F;--accent-light:#E8F2EC;--accent-text:#1A4028;
+    --danger:#8B2020;--danger-light:#FAEAEA;--warn:#7A4B0A;--warn-light:#FEF3E2;
+    --r:10px;--rl:16px;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Sora', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; line-height: 1.6; }
-  .app { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
-  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem; }
-  .logo { display: flex; align-items: center; gap: 10px; }
-  .logo-mark { width: 34px; height: 34px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
-  .logo-mark svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
-  .logo-name { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
-  .logo-sub { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
-  .date-chip { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2); background: var(--surface); border: 1px solid var(--border); padding: 6px 12px; border-radius: 20px; }
-  .sync-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); display: inline-block; margin-right: 5px; }
-  .sync-dot.synced { background: var(--accent); }
-  .sync-dot.syncing { background: var(--warn); animation: pulse 1s infinite; }
-  .sync-dot.error { background: var(--danger); }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
-  .sync-label { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text3); }
-  .tabs { display: flex; gap: 4px; background: var(--surface2); border-radius: var(--radius); padding: 4px; margin-bottom: 1.5rem; width: fit-content; }
-  .tab { padding: 7px 18px; border-radius: 7px; font-size: 13px; font-weight: 500; cursor: pointer; border: none; background: transparent; color: var(--text2); transition: all .15s; }
-  .tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .tab:hover:not(.active) { color: var(--text); }
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; }
-  .card + .card { margin-top: 1rem; }
-  .card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
-  .card-title { font-size: 13px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.6px; font-family: 'DM Mono', monospace; }
-  .emp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; }
-  .emp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; transition: border-color .15s; }
-  .emp-card:hover { border-color: var(--border2); }
-  .emp-top { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
-  .avatar { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 600; flex-shrink: 0; }
-  .av-a { background: #E8F0FE; color: #1A3A8F; }
-  .av-b { background: #FDE8F3; color: #7A1A4A; }
-  .av-c { background: #E8F5E9; color: #1A4A20; }
-  .emp-info { flex: 1; min-width: 0; }
-  .emp-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .emp-role { font-size: 12px; color: var(--text3); }
-  .status-badge { font-size: 11px; font-family: 'DM Mono', monospace; padding: 3px 8px; border-radius: 20px; font-weight: 500; white-space: nowrap; }
-  .s-out { background: var(--surface2); color: var(--text3); }
-  .s-in { background: var(--accent-light); color: var(--accent-text); }
-  .s-holiday { background: var(--warn-light); color: var(--warn); }
-  .time-log { background: var(--bg); border-radius: 8px; padding: 10px 12px; margin-bottom: 1rem; min-height: 54px; }
-  .time-row { display: flex; justify-content: space-between; font-size: 12px; font-family: 'DM Mono', monospace; }
-  .time-label { color: var(--text3); }
-  .time-val { color: var(--text2); font-weight: 500; }
-  .time-val.green { color: var(--accent); }
-  .btn { padding: 8px 16px; border-radius: 8px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); transition: all .15s; font-family: 'Sora', sans-serif; }
-  .btn:hover { background: var(--surface2); border-color: var(--border2); }
-  .btn:active { transform: scale(0.98); }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn-primary:hover { background: #245233; border-color: #245233; }
-  .btn-danger { background: var(--danger-light); color: var(--danger); border-color: #f0b4b4; }
-  .btn-danger:hover { background: #f5d5d5; }
-  .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
-  .btn-full { width: 100%; text-align: center; }
-  .admin-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
-  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; text-align: center; }
-  .stat-num { font-size: 28px; font-weight: 600; font-family: 'DM Mono', monospace; }
-  .stat-label { font-size: 11px; color: var(--text3); margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px; }
-  .filter-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
-  .filter-row select, .filter-row input[type="month"] { padding: 7px 10px; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; background: var(--surface); color: var(--text); font-family: 'Sora', sans-serif; cursor: pointer; }
-  .att-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  .att-table th { text-align: left; padding: 8px 12px; color: var(--text3); font-size: 11px; font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); font-weight: 500; }
-  .att-table td { padding: 10px 12px; border-bottom: 1px solid var(--bg); vertical-align: middle; }
-  .att-table tr:last-child td { border-bottom: none; }
-  .att-table tr:hover td { background: var(--bg); }
-  .holiday-list { display: flex; flex-direction: column; gap: 8px; }
-  .holiday-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
-  .holiday-date { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text3); }
-  .add-holiday { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
-  .add-holiday input[type="date"], .add-holiday input[type="text"] { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; font-family: 'Sora', sans-serif; font-size: 13px; background: var(--surface); color: var(--text); min-width: 100px; }
-  .add-holiday input:focus { outline: none; border-color: var(--accent); }
-  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; align-items: center; justify-content: center; }
-  .modal-bg.open { display: flex; }
-  .modal { background: var(--surface); border-radius: var(--radius-lg); padding: 2rem; width: 340px; max-width: 90vw; border: 1px solid var(--border); }
-  .modal h2 { font-size: 18px; font-weight: 600; margin-bottom: .5rem; }
-  .modal p { color: var(--text2); font-size: 13px; margin-bottom: 1.5rem; }
-  .modal input { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; text-align: center; letter-spacing: 4px; font-family: 'DM Mono', monospace; background: var(--bg); color: var(--text); margin-bottom: 1rem; }
-  .modal input:focus { outline: none; border-color: var(--accent); }
-  .modal-err { font-size: 12px; color: var(--danger); margin-bottom: .75rem; min-height: 18px; }
-  .section { display: none; }
-  .section.active { display: block; }
-  .empty { text-align: center; padding: 2rem; color: var(--text3); font-size: 13px; }
-  .manage-emp { display: flex; flex-direction: column; gap: 8px; }
-  .manage-emp-row { display: flex; gap: 8px; align-items: center; }
-  .manage-emp-row input { flex: 1; padding: 8px 12px; border: 1px solid var(--border); border-radius: 7px; font-family: 'Sora', sans-serif; font-size: 13px; background: var(--surface); color: var(--text); }
-  .manage-emp-row input:focus { outline: none; border-color: var(--accent); }
-  .admin-locked { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; text-align: center; gap: 1rem; }
-  .lock-icon { width: 52px; height: 52px; background: var(--surface2); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
-  .pin-display { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
-  .export-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .loading-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 300px; gap: 1rem; }
-  .spinner { width: 32px; height: 32px; border: 3px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  @media (max-width: 600px) {
-    .admin-grid { grid-template-columns: repeat(2, 1fr); }
-    .emp-grid { grid-template-columns: 1fr; }
-    header { flex-direction: column; align-items: flex-start; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Sora',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+  .app{max-width:960px;margin:0 auto;padding:2rem 1.5rem}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-mark{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center}
+  .logo-mark svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round}
+  .logo-name{font-size:17px;font-weight:600;letter-spacing:-.3px}
+  .logo-sub{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+  .date-chip{font-family:'DM Mono',monospace;font-size:12px;color:var(--text2);background:var(--surface);border:1px solid var(--border);padding:6px 12px;border-radius:20px}
+  .sync-wrap{display:flex;align-items:center;gap:6px}
+  .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:background .3s}
+  .sync-dot.ok{background:#22c55e}
+  .sync-dot.saving{background:var(--warn);animation:blink 1s infinite}
+  .sync-dot.err{background:var(--danger)}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+  .sync-label{font-size:11px;font-family:'DM Mono',monospace;color:var(--text3)}
+  .tabs{display:flex;gap:4px;background:var(--surface2);border-radius:var(--r);padding:4px;margin-bottom:1.5rem;width:fit-content}
+  .tab{padding:7px 18px;border-radius:7px;font-size:13px;font-weight:500;cursor:pointer;border:none;background:transparent;color:var(--text2);transition:all .15s}
+  .tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .tab:hover:not(.active){color:var(--text)}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem 1.5rem}
+  .card+.card{margin-top:1rem}
+  .card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+  .card-title{font-size:13px;font-weight:500;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;font-family:'DM Mono',monospace}
+  .emp-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+  .emp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;transition:border-color .15s}
+  .emp-card:hover{border-color:var(--border2)}
+  .emp-top{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+  .avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex-shrink:0}
+  .av-a{background:#E8F0FE;color:#1A3A8F}
+  .av-b{background:#FDE8F3;color:#7A1A4A}
+  .av-c{background:#E8F5E9;color:#1A4A20}
+  .av-d{background:#FFF3E0;color:#7A3B0A}
+  .emp-info{flex:1;min-width:0}
+  .emp-name{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .emp-role{font-size:12px;color:var(--text3)}
+  .badge{font-size:11px;font-family:'DM Mono',monospace;padding:3px 8px;border-radius:20px;font-weight:500;white-space:nowrap}
+  .s-out{background:var(--surface2);color:var(--text3)}
+  .s-in{background:var(--accent-light);color:var(--accent-text)}
+  .s-hol{background:var(--warn-light);color:var(--warn)}
+  .time-log{background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:1rem;min-height:54px}
+  .tr{display:flex;justify-content:space-between;font-size:12px;font-family:'DM Mono',monospace;margin-bottom:2px}
+  .tl{color:var(--text3)}.tv{color:var(--text2);font-weight:500}.tv.g{color:var(--accent)}
+  .btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text);transition:all .15s;font-family:'Sora',sans-serif}
+  .btn:hover{background:var(--surface2);border-color:var(--border2)}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+  .btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .btn-p:hover{background:#245233;border-color:#245233}
+  .btn-d{background:var(--danger-light);color:var(--danger);border-color:#f0b4b4}
+  .btn-d:hover{background:#f5d5d5}
+  .btn-sm{padding:5px 10px;font-size:12px;border-radius:6px}
+  .btn-full{width:100%;text-align:center}
+  .admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.5rem}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:1rem;text-align:center}
+  .stat-num{font-size:28px;font-weight:600;font-family:'DM Mono',monospace}
+  .stat-lbl{font-size:11px;color:var(--text3);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+  .filter-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+  .filter-row select,.filter-row input[type=month]{padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-size:13px;background:var(--surface);color:var(--text);font-family:'Sora',sans-serif;cursor:pointer}
+  .att-table{width:100%;border-collapse:collapse;font-size:13px}
+  .att-table th{text-align:left;padding:8px 12px;color:var(--text3);font-size:11px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);font-weight:500}
+  .att-table td{padding:10px 12px;border-bottom:1px solid var(--bg);vertical-align:middle}
+  .att-table tr:last-child td{border-bottom:none}
+  .att-table tr:hover td{background:var(--bg)}
+  .hol-list{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto}
+  .hol-item{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+  .hol-dt{font-family:'DM Mono',monospace;font-size:12px;color:var(--text3)}
+  .add-hol{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:1rem}
+  .add-hol input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-family:'Sora',sans-serif;font-size:13px;background:var(--surface);color:var(--text);min-width:100px}
+  .add-hol input:focus{outline:none;border-color:var(--accent)}
+  .modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;align-items:center;justify-content:center}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--surface);border-radius:var(--rl);padding:2rem;width:340px;max-width:90vw;border:1px solid var(--border);box-shadow:0 8px 32px rgba(0,0,0,.12)}
+  .modal h2{font-size:18px;font-weight:600;margin-bottom:.5rem}
+  .modal p{color:var(--text2);font-size:13px;margin-bottom:1.5rem}
+  .modal input{width:100%;padding:10px 14px;border:1px solid var(--border);border-radius:8px;font-size:22px;text-align:center;letter-spacing:6px;font-family:'DM Mono',monospace;background:var(--bg);color:var(--text);margin-bottom:1rem}
+  .modal input:focus{outline:none;border-color:var(--accent)}
+  .modal-err{font-size:12px;color:var(--danger);margin-bottom:.75rem;min-height:18px}
+  .section{display:none}
+  .section.active{display:block}
+  .empty{text-align:center;padding:2rem;color:var(--text3);font-size:13px}
+  .mng-row{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .mng-row input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-family:'Sora',sans-serif;font-size:13px;background:var(--surface);color:var(--text)}
+  .mng-row input:focus{outline:none;border-color:var(--accent)}
+  .locked-view{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:300px;text-align:center;gap:1rem}
+  .lock-icon{width:56px;height:56px;background:var(--surface2);border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem}
+  .err-banner{background:var(--danger-light);border:1px solid #f0b4b4;border-radius:var(--r);padding:12px 16px;margin-bottom:1rem;font-size:13px;color:var(--danger);line-height:1.7}
+  /* skeleton loader */
+  .skel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+  .skel-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rl);padding:1.25rem;height:200px;position:relative;overflow:hidden}
+  .skel-card::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 0%,rgba(255,255,255,.6) 50%,transparent 100%);background-size:200% 100%;animation:shimmer 1.4s infinite}
+  @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+  @media(max-width:640px){
+    .admin-grid{grid-template-columns:repeat(2,1fr)}
+    .emp-grid,.skel-grid{grid-template-columns:1fr}
+    .two-col{grid-template-columns:1fr}
+    header{flex-direction:column;align-items:flex-start}
   }
 </style>
 </head>
@@ -129,36 +129,43 @@
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-      <div style="display:flex;align-items:center">
-        <span class="sync-dot" id="sync-dot"></span>
-        <span class="sync-label" id="sync-label">Connecting...</span>
+      <div class="sync-wrap">
+        <div class="sync-dot" id="sync-dot"></div>
+        <span class="sync-label" id="sync-label">Connecting…</span>
       </div>
       <div class="date-chip" id="live-date"></div>
     </div>
   </header>
 
   <div class="tabs">
-    <button class="tab active" onclick="switchTab('attendance', this)">Mark Attendance</button>
-    <button class="tab" onclick="switchTab('admin', this)">Admin Panel</button>
+    <button class="tab active" id="tab-attendance">Mark Attendance</button>
+    <button class="tab" id="tab-admin">Admin Panel</button>
   </div>
 
+  <!-- ATTENDANCE -->
   <div class="section active" id="section-attendance">
-    <div id="emp-grid-container" class="emp-grid">
-      <div class="loading-screen"><div class="spinner"></div><div style="color:var(--text3);font-size:13px">Loading...</div></div>
+    <div id="att-err" style="display:none" class="err-banner"></div>
+    <div id="emp-grid-container">
+      <div class="skel-grid">
+        <div class="skel-card"></div>
+        <div class="skel-card"></div>
+        <div class="skel-card"></div>
+      </div>
     </div>
   </div>
 
+  <!-- ADMIN -->
   <div class="section" id="section-admin">
-    <div id="admin-locked-view" class="admin-locked">
+    <div id="admin-locked-view" class="locked-view">
       <div class="lock-icon">
-        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
       </div>
       <div>
-        <div style="font-weight:600;font-size:15px;margin-bottom:4px">Admin Access</div>
-        <div style="color:var(--text2);font-size:13px">Enter your PIN to access the admin panel</div>
+        <div style="font-weight:600;font-size:16px;margin-bottom:4px">Admin Access</div>
+        <div style="color:var(--text2);font-size:13px">Enter your PIN to view the admin panel</div>
       </div>
-      <button class="btn btn-primary" onclick="openAdminLogin()">Enter PIN</button>
-      <div class="pin-display">Default PIN: 1234 — change in admin settings</div>
+      <button class="btn btn-p" onclick="openPin()">Enter PIN</button>
+      <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">Default PIN: 1234</div>
     </div>
 
     <div id="admin-panel" style="display:none">
@@ -166,9 +173,9 @@
       <div class="card">
         <div class="card-head">
           <span class="card-title">Attendance Log</span>
-          <div class="export-row">
-            <button class="btn btn-sm btn-primary" onclick="exportExcel()">Export Spreadsheet</button>
-            <button class="btn btn-sm btn-danger" onclick="logoutAdmin()">Lock</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-sm btn-p" onclick="exportExcel()">⬇ Export Spreadsheet</button>
+            <button class="btn btn-sm btn-d" onclick="lockAdmin()">Lock</button>
           </div>
         </div>
         <div class="filter-row">
@@ -182,28 +189,28 @@
           </table>
         </div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1rem">
+      <div class="two-col">
         <div class="card">
           <div class="card-head"><span class="card-title">Holidays</span></div>
-          <div class="add-holiday">
+          <div class="add-hol">
             <input type="date" id="h-date">
             <input type="text" id="h-name" placeholder="Holiday name">
-            <button class="btn btn-sm btn-primary" onclick="addHoliday()">Add</button>
+            <button class="btn btn-sm btn-p" onclick="addHoliday()">Add</button>
           </div>
-          <div class="holiday-list" id="holiday-list"></div>
+          <div class="hol-list" id="hol-list"></div>
         </div>
         <div class="card">
           <div class="card-head"><span class="card-title">Settings</span></div>
           <div style="margin-bottom:1.5rem">
             <div style="font-size:13px;font-weight:500;margin-bottom:.5rem">Employees</div>
-            <div class="manage-emp" id="emp-manage-list"></div>
+            <div id="emp-manage"></div>
             <button class="btn btn-sm" style="margin-top:8px" onclick="addEmployee()">+ Add Employee</button>
           </div>
           <div>
             <div style="font-size:13px;font-weight:500;margin-bottom:.5rem">Change Admin PIN</div>
             <div style="display:flex;gap:8px">
-              <input type="password" id="new-pin" placeholder="New PIN (4 digits)" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-family:'Sora',sans-serif;font-size:13px;background:var(--surface);color:var(--text)">
-              <button class="btn btn-sm btn-primary" onclick="changePin()">Save</button>
+              <input type="password" id="new-pin" placeholder="New 4-digit PIN" style="flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:7px;font-family:'Sora',sans-serif;font-size:13px;background:var(--surface);color:var(--text)">
+              <button class="btn btn-sm btn-p" onclick="changePin()">Save</button>
             </div>
             <div id="pin-msg" style="font-size:12px;margin-top:4px;min-height:16px"></div>
           </div>
@@ -213,423 +220,467 @@
   </div>
 </div>
 
-<div class="modal-bg" id="login-modal">
+<!-- PIN MODAL -->
+<div class="modal-bg" id="pin-modal">
   <div class="modal">
     <h2>Admin Login</h2>
     <p>Enter your 4-digit PIN to continue</p>
-    <input type="password" id="pin-input" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')submitPin()">
+    <input type="password" id="pin-input" maxlength="4" placeholder="••••" onkeydown="if(event.key==='Enter')checkPin()">
     <div class="modal-err" id="pin-err"></div>
     <div style="display:flex;gap:8px">
-      <button class="btn" style="flex:1" onclick="closeLoginModal()">Cancel</button>
-      <button class="btn btn-primary" style="flex:1" onclick="submitPin()">Unlock</button>
+      <button class="btn" style="flex:1" onclick="closePin()">Cancel</button>
+      <button class="btn btn-p" style="flex:1" onclick="checkPin()">Unlock</button>
     </div>
   </div>
 </div>
 
-<!-- Firebase -->
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { initializeApp }    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, getDoc, setDoc, onSnapshot }
+  from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyCPWlWlnomfdfE42UA9aocL3I_uJKELyzc",
-  authDomain: "attendancetracker-e8490.firebaseapp.com",
-  projectId: "attendancetracker-e8490",
-  storageBucket: "attendancetracker-e8490.firebasestorage.app",
+// ─── CONFIG ──────────────────────────────────────────────
+const FB = {
+  apiKey:            "AIzaSyCPWlWlnomfdfE42UA9aocL3I_uJKELyzc",
+  authDomain:        "attendancetracker-e8490.firebaseapp.com",
+  projectId:         "attendancetracker-e8490",
+  storageBucket:     "attendancetracker-e8490.firebasestorage.app",
   messagingSenderId: "89867328047",
-  appId: "1:89867328047:web:766e509dcbcabce96244da"
+  appId:             "1:89867328047:web:766e509dcbcabce96244da"
 };
 
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+const app = initializeApp(FB);
+let db;
+try {
+  db = initializeFirestore(app, { localCache: persistentLocalCache({tabManager: persistentMultipleTabManager()}) });
+} catch(e) {
+  const { getFirestore } = await import("https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js");
+  db = getFirestore(app);
+}
+
 const REF = doc(db, "attendtrack", "data");
 
+// ─── STATE ───────────────────────────────────────────────
+let D             = null;   // live data cache
 let adminUnlocked = false;
-let cache = null;
+let saveTimer     = null;
 
-function setSyncStatus(status) {
-  const dot = document.getElementById("sync-dot");
-  const label = document.getElementById("sync-label");
-  dot.className = "sync-dot " + status;
-  label.textContent = status === "synced" ? "Synced" : status === "syncing" ? "Saving..." : "Offline";
-}
-
-async function getData() {
-  if (cache) return cache;
-  try {
-    const snap = await getDoc(REF);
-    if (snap.exists()) {
-      cache = snap.data();
-    } else {
-      cache = defaultData();
-      await setDoc(REF, cache);
-    }
-  } catch(e) {
-    cache = defaultData();
-  }
-  return cache;
-}
-
-async function saveData(d) {
-  cache = d;
-  setSyncStatus("syncing");
-  try {
-    await setDoc(REF, d);
-    setSyncStatus("synced");
-  } catch(e) {
-    setSyncStatus("error");
-  }
-}
-
-function defaultData() {
+// ─── DEFAULT DATA ────────────────────────────────────────
+function defaults() {
   return {
     pin: "1234",
     employees: [
-      { id: "e1", name: "Rahul Sharma", role: "Manager", av: "av-a" },
-      { id: "e2", name: "Priya Singh", role: "Designer", av: "av-b" },
-      { id: "e3", name: "Arjun Mehta", role: "Developer", av: "av-c" }
+      { id:"e1", name:"Employee 1", role:"Staff", av:"av-a" },
+      { id:"e2", name:"Employee 2", role:"Staff", av:"av-b" },
+      { id:"e3", name:"Employee 3", role:"Staff", av:"av-c" }
     ],
     attendance: [],
-    holidays: []
+    holidays:   []
   };
 }
 
-// Live sync — when any device changes data, all devices update
-onSnapshot(REF, (snap) => {
-  if (snap.exists()) {
-    cache = snap.data();
-    setSyncStatus("synced");
+// ─── SYNC STATUS ─────────────────────────────────────────
+function setSync(s, txt) {
+  document.getElementById("sync-dot").className   = "sync-dot " + s;
+  document.getElementById("sync-label").textContent = txt;
+}
+
+// ─── SAVE (debounced 600 ms) ─────────────────────────────
+function save() {
+  setSync("saving","Saving…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await setDoc(REF, D);
+      setSync("ok","Synced");
+    } catch(e) {
+      setSync("err","Save failed");
+      console.error(e);
+    }
+  }, 600);
+}
+
+// ─── BOOT: load once fast, then listen ───────────────────
+async function boot() {
+  // 1. Try fast getDoc first (uses cache if offline)
+  try {
+    const snap = await getDoc(REF);
+    if (snap.exists()) {
+      D = snap.data();
+    } else {
+      D = defaults();
+      await setDoc(REF, D);
+    }
+    sanitise();
+    setSync("ok","Synced");
     renderEmployees();
     if (adminUnlocked) renderAdmin();
+  } catch(e) {
+    setSync("err","Connection error");
+    showErr(e.message);
+    return; // don't set up listener if we can't connect
   }
-}, () => setSyncStatus("error"));
 
-function today() { return new Date().toLocaleDateString("en-CA"); }
-function nowTime() { return new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hour12: true }); }
+  // 2. Then attach real-time listener for live updates
+  onSnapshot(REF,
+    snap => {
+      if (!snap.exists()) return;
+      D = snap.data();
+      sanitise();
+      setSync("ok","Synced");
+      renderEmployees();
+      if (adminUnlocked) renderAdmin();
+    },
+    err => {
+      setSync("err","Connection error");
+      console.error("Listener error:", err);
+    }
+  );
+}
 
-function initLiveDate() {
-  const el = document.getElementById("live-date");
-  function update() {
-    el.textContent = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+function sanitise() {
+  if (!Array.isArray(D.attendance)) D.attendance = [];
+  if (!Array.isArray(D.holidays))   D.holidays   = [];
+  if (!Array.isArray(D.employees))  D.employees  = defaults().employees;
+  if (!D.pin)                       D.pin        = "1234";
+}
+
+function showErr(msg) {
+  const el = document.getElementById("att-err");
+  el.style.display = "block";
+  el.innerHTML = "<strong>⚠ Cannot connect to Firestore</strong><br>" + (msg||"") +
+    "<br><br><b>Fix:</b> Firebase Console → Firestore → <b>Rules</b> tab → paste this → <b>Publish</b>:<br>" +
+    "<code style='font-family:monospace;font-size:11px;background:#fee;padding:4px 8px;border-radius:4px;display:inline-block;margin-top:4px;line-height:1.8'>" +
+    "rules_version = '2';<br>service cloud.firestore {<br>&nbsp;match /databases/{database}/documents {<br>" +
+    "&nbsp;&nbsp;match /{document=**} {<br>&nbsp;&nbsp;&nbsp;allow read, write: if true;<br>&nbsp;&nbsp;}<br>&nbsp;}<br>}</code>";
+  document.getElementById("emp-grid-container").innerHTML =
+    '<div class="empty">⚠️ Could not load data. See error above.</div>';
+}
+
+// ─── HELPERS ─────────────────────────────────────────────
+function today()   { return new Date().toLocaleDateString("en-CA"); }
+function nowTime() { return new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hour12:true}); }
+function initials(n) { return n.split(" ").map(p=>p[0]).join("").slice(0,2).toUpperCase(); }
+
+function calcHours(i,o) {
+  if (!i||!o) return null;
+  function mins(t) {
+    const m=t.match(/(\d+):(\d+)\s*(AM|PM)/i); if(!m) return 0;
+    let h=+m[1],mn=+m[2]; const p=m[3].toUpperCase();
+    if(p==="PM"&&h!==12)h+=12; if(p==="AM"&&h===12)h=0;
+    return h*60+mn;
   }
-  update(); setInterval(update, 60000);
+  const d=mins(o)-mins(i); if(d<=0) return null;
+  return Math.floor(d/60)+"h"+(d%60?` ${d%60}m`:"");
 }
 
-window.switchTab = function(tab, btn) {
-  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-  document.getElementById("section-" + tab).classList.add("active");
-  btn.classList.add("active");
-  if (tab === "admin") renderAdmin();
-};
+function isHoliday(dt) { return (D?.holidays||[]).find(h=>h.date===dt)||null; }
+function todayRec(id)  { return (D?.attendance||[]).find(r=>r.empId===id&&r.date===today())||null; }
 
-function getInitials(name) {
-  return name.split(" ").map(p => p[0]).join("").slice(0, 2).toUpperCase();
-}
-
-function isHoliday(dateStr) {
-  if (!cache) return null;
-  return cache.holidays.find(h => h.date === dateStr);
-}
-
-function getTodayRecord(empId) {
-  if (!cache) return null;
-  return cache.attendance.find(r => r.empId === empId && r.date === today());
-}
-
-function calcHours(inT, outT) {
-  if (!inT || !outT) return null;
-  function toMins(t) {
-    const m = t.match(/(\d+):(\d+)\s*(AM|PM)/i);
-    if (!m) return 0;
-    let h = parseInt(m[1]), mn = parseInt(m[2]);
-    const mer = m[3].toUpperCase();
-    if (mer === "PM" && h !== 12) h += 12;
-    if (mer === "AM" && h === 12) h = 0;
-    return h * 60 + mn;
-  }
-  const diff = toMins(outT) - toMins(inT);
-  if (diff <= 0) return null;
-  const h = Math.floor(diff / 60), mn = diff % 60;
-  return h + "h" + (mn > 0 ? " " + mn + "m" : "");
-}
-
-window.clockIn = async function(empId) {
-  const d = await getData();
-  const t = today();
-  if (isHoliday(t)) return;
-  if (d.attendance.find(r => r.empId === empId && r.date === t)) return;
-  d.attendance.push({ empId, date: t, clockIn: nowTime(), clockOut: null });
-  await saveData(d);
-  renderEmployees();
-};
-
-window.clockOut = async function(empId) {
-  const d = await getData();
-  const rec = d.attendance.find(r => r.empId === empId && r.date === today());
-  if (rec && !rec.clockOut) {
-    rec.clockOut = nowTime();
-    await saveData(d);
-    renderEmployees();
-  }
-};
-
+// ─── TABS ────────────────────────────────────────────────
+// ─── RENDER EMPLOYEES ────────────────────────────────────
 function renderEmployees() {
-  const d = cache;
+  if (!D) return;
   const cont = document.getElementById("emp-grid-container");
-  if (!d) return;
-  const holiday = isHoliday(today());
-  const avColors = ["av-a", "av-b", "av-c"];
-  if (!d.employees.length) {
-    cont.innerHTML = '<div class="empty">No employees configured. Go to Admin Panel to add employees.</div>';
-    return;
-  }
-  cont.innerHTML = d.employees.map((emp, i) => {
-    const rec = getTodayRecord(emp.id);
-    const avClass = emp.av || avColors[i % 3];
-    let statusClass = "s-out", statusText = "Not clocked in";
-    if (holiday) { statusClass = "s-holiday"; statusText = "Holiday"; }
-    else if (rec && rec.clockOut) { statusClass = "s-in"; statusText = "Done for today"; }
-    else if (rec && rec.clockIn) { statusClass = "s-in"; statusText = "Clocked in"; }
+  const hol  = isHoliday(today());
+  const avs  = ["av-a","av-b","av-c","av-d"];
 
-    let timeLog = '<div class="time-log">';
+  if (!D.employees.length) {
+    cont.innerHTML = '<div class="empty">No employees yet. Go to Admin → Settings to add.</div>'; return;
+  }
+
+  cont.innerHTML = '<div class="emp-grid">' + D.employees.map((emp,i) => {
+    const rec  = todayRec(emp.id);
+    const av   = emp.av || avs[i%4];
+    let sc="s-out", st="Not clocked in";
+    if (hol)                  { sc="s-hol"; st="Holiday"; }
+    else if (rec?.clockOut)   { sc="s-in";  st="Done for today"; }
+    else if (rec?.clockIn)    { sc="s-in";  st="Clocked in"; }
+
+    let tlog = '<div class="time-log">';
     if (rec) {
-      timeLog += '<div class="time-row"><span class="time-label">Clock In</span><span class="time-val green">' + rec.clockIn + '</span></div>';
+      tlog += `<div class="tr"><span class="tl">Clock In</span><span class="tv g">${rec.clockIn}</span></div>`;
       if (rec.clockOut) {
-        timeLog += '<div class="time-row"><span class="time-label">Clock Out</span><span class="time-val">' + rec.clockOut + '</span></div>';
-        const hrs = calcHours(rec.clockIn, rec.clockOut);
-        if (hrs) timeLog += '<div class="time-row" style="margin-top:4px"><span class="time-label">Total</span><span class="time-val">' + hrs + '</span></div>';
+        tlog += `<div class="tr"><span class="tl">Clock Out</span><span class="tv">${rec.clockOut}</span></div>`;
+        const h = calcHours(rec.clockIn,rec.clockOut);
+        if (h) tlog += `<div class="tr"><span class="tl">Total</span><span class="tv">${h}</span></div>`;
       }
     } else {
-      timeLog += '<div style="font-size:12px;color:var(--text3);text-align:center;padding-top:6px">No record today</div>';
+      tlog += '<div style="font-size:12px;color:var(--text3);text-align:center;padding-top:8px">No record today</div>';
     }
-    timeLog += '</div>';
+    tlog += '</div>';
 
     let btns;
-    if (holiday) {
-      btns = '<div style="text-align:center;padding:8px;font-size:12px;color:var(--warn);background:var(--warn-light);border-radius:8px;border:1px solid #f0d8a0">' + holiday.name + ' — Holiday</div>';
+    if (hol) {
+      btns = `<div style="text-align:center;padding:9px;font-size:12px;color:var(--warn);background:var(--warn-light);border-radius:8px;border:1px solid #f0d8a0">${hol.name} — Holiday</div>`;
     } else if (!rec) {
-      btns = '<button class="btn btn-primary btn-full" onclick="clockIn(\'' + emp.id + '\')">Clock In</button>';
+      btns = `<button class="btn btn-p btn-full" onclick="clockIn('${emp.id}')">Clock In</button>`;
     } else if (!rec.clockOut) {
-      btns = '<button class="btn btn-full" style="border-color:var(--accent);color:var(--accent)" onclick="clockOut(\'' + emp.id + '\')">Clock Out</button>';
+      btns = `<button class="btn btn-full" style="border-color:var(--accent);color:var(--accent)" onclick="clockOut('${emp.id}')">Clock Out</button>`;
     } else {
-      btns = '<div style="text-align:center;font-size:12px;color:var(--text3);padding:8px">Attendance marked</div>';
+      btns = '<div style="text-align:center;font-size:12px;color:var(--accent);padding:8px">✓ Attendance marked</div>';
     }
 
-    return '<div class="emp-card"><div class="emp-top"><div class="avatar ' + avClass + '">' + getInitials(emp.name) + '</div><div class="emp-info"><div class="emp-name">' + emp.name + '</div><div class="emp-role">' + (emp.role || "Employee") + '</div></div><span class="status-badge ' + statusClass + '">' + statusText + '</span></div>' + timeLog + btns + '</div>';
-  }).join("");
+    return `<div class="emp-card">
+      <div class="emp-top">
+        <div class="avatar ${av}">${initials(emp.name)}</div>
+        <div class="emp-info"><div class="emp-name">${emp.name}</div><div class="emp-role">${emp.role||"Employee"}</div></div>
+        <span class="badge ${sc}">${st}</span>
+      </div>${tlog}${btns}</div>`;
+  }).join("") + '</div>';
 }
 
-window.openAdminLogin = function() {
-  document.getElementById("pin-input").value = "";
-  document.getElementById("pin-err").textContent = "";
-  document.getElementById("login-modal").classList.add("open");
-  setTimeout(() => document.getElementById("pin-input").focus(), 100);
+// ─── CLOCK IN/OUT ────────────────────────────────────────
+window.clockIn = (id) => {
+  if (!D) return;
+  if (isHoliday(today())) return;
+  if (todayRec(id)) return;
+  D.attendance.push({empId:id, date:today(), clockIn:nowTime(), clockOut:null});
+  renderEmployees();
+  save();
 };
 
-window.closeLoginModal = function() {
-  document.getElementById("login-modal").classList.remove("open");
+window.clockOut = (id) => {
+  if (!D) return;
+  const r = todayRec(id);
+  if (r && !r.clockOut) { r.clockOut = nowTime(); renderEmployees(); save(); }
 };
 
-window.submitPin = async function() {
-  const d = await getData();
-  const entered = document.getElementById("pin-input").value.trim();
-  if (entered === d.pin) {
+// ─── PIN MODAL ───────────────────────────────────────────
+window.openPin  = () => {
+  document.getElementById("pin-input").value="";
+  document.getElementById("pin-err").textContent="";
+  document.getElementById("pin-modal").classList.add("open");
+  setTimeout(()=>document.getElementById("pin-input").focus(),100);
+};
+window.closePin = () => document.getElementById("pin-modal").classList.remove("open");
+
+window.checkPin = () => {
+  if (!D) { document.getElementById("pin-err").textContent="Database not ready."; return; }
+  if (document.getElementById("pin-input").value.trim() === D.pin) {
     adminUnlocked = true;
-    closeLoginModal();
+    closePin();
+    document.getElementById("admin-locked-view").style.display="none";
+    document.getElementById("admin-panel").style.display="block";
     renderAdmin();
   } else {
-    document.getElementById("pin-err").textContent = "Incorrect PIN. Try again.";
-    document.getElementById("pin-input").value = "";
+    document.getElementById("pin-err").textContent="Incorrect PIN.";
+    document.getElementById("pin-input").value="";
     document.getElementById("pin-input").focus();
   }
 };
 
-window.logoutAdmin = function() {
+window.lockAdmin = () => {
   adminUnlocked = false;
-  document.getElementById("admin-panel").style.display = "none";
-  document.getElementById("admin-locked-view").style.display = "flex";
+  document.getElementById("admin-panel").style.display="none";
+  document.getElementById("admin-locked-view").style.display="flex";
 };
 
+// ─── ADMIN ───────────────────────────────────────────────
 function renderAdmin() {
-  if (!adminUnlocked) return;
-  document.getElementById("admin-locked-view").style.display = "none";
-  document.getElementById("admin-panel").style.display = "block";
+  if (!adminUnlocked || !D) return;
   const mi = document.getElementById("filter-month");
   if (!mi.value) {
-    const now = new Date();
-    mi.value = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+    const n=new Date();
+    mi.value = n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0");
   }
-  renderStats(); renderTable(); renderHolidays(); renderEmployeeManagement(); populateFilterEmp();
+  renderStats(); renderTable(); renderHols(); renderEmpMgmt(); populateEmpFilter();
 }
 
 function renderStats() {
-  const d = cache; if (!d) return;
-  const t = today();
-  const mf = document.getElementById("filter-month") ? document.getElementById("filter-month").value : "";
-  const presentToday = d.attendance.filter(r => r.date === t && r.clockIn).length;
-  const monthRecs = d.attendance.filter(r => r.date.startsWith(mf)).length;
-  const holidaysMonth = d.holidays.filter(h => mf && h.date.startsWith(mf)).length;
+  if (!D) return;
+  const t  = today();
+  const mf = document.getElementById("filter-month")?.value||"";
+  const present  = D.attendance.filter(r=>r.date===t&&r.clockIn).length;
+  const mRecs    = D.attendance.filter(r=>r.date.startsWith(mf)).length;
+  const mHols    = D.holidays.filter(h=>mf&&h.date.startsWith(mf)).length;
   document.getElementById("stats-grid").innerHTML =
-    '<div class="stat-card"><div class="stat-num">' + d.employees.length + '</div><div class="stat-label">Total Employees</div></div>' +
-    '<div class="stat-card"><div class="stat-num" style="color:var(--accent)">' + presentToday + '</div><div class="stat-label">Present Today</div></div>' +
-    '<div class="stat-card"><div class="stat-num">' + monthRecs + '</div><div class="stat-label">Records This Month</div></div>' +
-    '<div class="stat-card"><div class="stat-num" style="color:var(--warn)">' + holidaysMonth + '</div><div class="stat-label">Holidays This Month</div></div>';
+    stCard(D.employees.length,"Total Employees","") +
+    stCard(present,"Present Today","color:var(--accent)") +
+    stCard(mRecs,"Records This Month","") +
+    stCard(mHols,"Holidays This Month","color:var(--warn)");
 }
 
-function populateFilterEmp() {
-  const d = cache; if (!d) return;
-  const sel = document.getElementById("filter-emp");
-  const cur = sel.value;
-  sel.innerHTML = '<option value="">All employees</option>' + d.employees.map(e => '<option value="' + e.id + '"' + (cur === e.id ? " selected" : "") + ">" + e.name + "</option>").join("");
+function stCard(n,l,s) {
+  return `<div class="stat-card"><div class="stat-num" style="${s}">${n}</div><div class="stat-lbl">${l}</div></div>`;
 }
 
-function renderTable() {
-  const d = cache; if (!d) return;
-  const empFilter = document.getElementById("filter-emp") ? document.getElementById("filter-emp").value : "";
-  const mf = document.getElementById("filter-month") ? document.getElementById("filter-month").value : "";
-  const empMap = {};
-  d.employees.forEach(e => { empMap[e.id] = e; });
-  let recs = d.attendance.slice().sort((a, b) => b.date.localeCompare(a.date));
-  if (empFilter) recs = recs.filter(r => r.empId === empFilter);
-  if (mf) recs = recs.filter(r => r.date.startsWith(mf));
-  const tbody = document.getElementById("att-tbody");
-  if (!recs.length) { tbody.innerHTML = '<tr><td colspan="6" class="empty">No records found</td></tr>'; renderStats(); return; }
-  tbody.innerHTML = recs.map(r => {
-    const emp = empMap[r.empId] || { name: r.empId, role: "", av: "av-a" };
-    const hrs = calcHours(r.clockIn, r.clockOut);
-    const holiday = d.holidays.find(h => h.date === r.date);
-    const dateStr = new Date(r.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-    const status = holiday ? '<span class="status-badge s-holiday">Holiday</span>' :
-      r.clockOut ? '<span class="status-badge s-in">Complete</span>' :
-      r.clockIn ? '<span class="status-badge" style="background:var(--warn-light);color:var(--warn)">In progress</span>' :
-      '<span class="status-badge s-out">Absent</span>';
-    return '<tr><td><div style="display:flex;align-items:center;gap:8px"><div class="avatar ' + (emp.av || "av-a") + '" style="width:28px;height:28px;font-size:10px">' + getInitials(emp.name) + '</div>' + emp.name + '</div></td><td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + dateStr + '</span></td><td><span style="font-family:\'DM Mono\',monospace;font-size:12px;color:var(--accent)">' + (r.clockIn || "—") + '</span></td><td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + (r.clockOut || "—") + '</span></td><td><span style="font-family:\'DM Mono\',monospace;font-size:12px">' + (hrs || "—") + '</span></td><td>' + status + '</td></tr>';
+function populateEmpFilter() {
+  if (!D) return;
+  const sel=document.getElementById("filter-emp"), cur=sel.value;
+  sel.innerHTML='<option value="">All employees</option>'+
+    D.employees.map(e=>`<option value="${e.id}"${cur===e.id?" selected":""}>${e.name}</option>`).join("");
+}
+
+window.renderTable = () => {
+  if (!D) return;
+  const ef=document.getElementById("filter-emp")?.value||"";
+  const mf=document.getElementById("filter-month")?.value||"";
+  const em={}; D.employees.forEach(e=>{em[e.id]=e;});
+  let recs=D.attendance.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  if (ef) recs=recs.filter(r=>r.empId===ef);
+  if (mf) recs=recs.filter(r=>r.date.startsWith(mf));
+  const tbody=document.getElementById("att-tbody");
+  if (!recs.length) { tbody.innerHTML='<tr><td colspan="6" class="empty">No records found</td></tr>'; renderStats(); return; }
+  const avs=["av-a","av-b","av-c","av-d"];
+  tbody.innerHTML=recs.map(r=>{
+    const e=em[r.empId]||{name:r.empId,av:"av-a"};
+    const h=calcHours(r.clockIn,r.clockOut);
+    const hol=D.holidays.find(x=>x.date===r.date);
+    const ds=new Date(r.date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+    const badge=hol?'<span class="badge s-hol">Holiday</span>':
+      r.clockOut?'<span class="badge s-in">Complete</span>':
+      r.clockIn?`<span class="badge" style="background:var(--warn-light);color:var(--warn)">In progress</span>`:
+      '<span class="badge s-out">Absent</span>';
+    return `<tr>
+      <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar ${e.av||"av-a"}" style="width:28px;height:28px;font-size:10px">${initials(e.name)}</div>${e.name}</div></td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px">${ds}</span></td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--accent)">${r.clockIn||"—"}</span></td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px">${r.clockOut||"—"}</span></td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:12px">${h||"—"}</span></td>
+      <td>${badge}</td></tr>`;
   }).join("");
   renderStats();
-}
+};
 
-function renderHolidays() {
-  const d = cache; if (!d) return;
-  const list = document.getElementById("holiday-list");
-  if (!d.holidays.length) { list.innerHTML = '<div class="empty">No holidays added yet</div>'; return; }
-  list.innerHTML = d.holidays.slice().sort((a, b) => a.date.localeCompare(b.date)).map((h, i) => {
-    const dateStr = new Date(h.date + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-    return '<div class="holiday-item"><div><div style="font-size:13px;font-weight:500">' + h.name + '</div><div class="holiday-date">' + dateStr + '</div></div><button class="btn btn-sm btn-danger" onclick="removeHoliday(' + i + ')">Remove</button></div>';
+function renderHols() {
+  if (!D) return;
+  const list=document.getElementById("hol-list");
+  if (!D.holidays.length){list.innerHTML='<div class="empty">No holidays added yet</div>';return;}
+  list.innerHTML=D.holidays.slice().sort((a,b)=>a.date.localeCompare(b.date)).map((h,i)=>{
+    const ds=new Date(h.date+"T00:00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+    return `<div class="hol-item"><div><div style="font-size:13px;font-weight:500">${h.name}</div><div class="hol-dt">${ds}</div></div><button class="btn btn-sm btn-d" onclick="removeHol(${i})">Remove</button></div>`;
   }).join("");
 }
 
-window.addHoliday = async function() {
-  const date = document.getElementById("h-date").value;
-  const name = document.getElementById("h-name").value.trim();
-  if (!date || !name) { alert("Please enter both date and holiday name."); return; }
-  const d = await getData();
-  if (d.holidays.find(h => h.date === date)) { alert("Holiday already exists for this date."); return; }
-  d.holidays.push({ date, name });
-  await saveData(d);
-  document.getElementById("h-date").value = "";
-  document.getElementById("h-name").value = "";
-  renderHolidays(); renderEmployees();
+window.addHoliday = () => {
+  const date=document.getElementById("h-date").value;
+  const name=document.getElementById("h-name").value.trim();
+  if (!date||!name){alert("Enter both date and name.");return;}
+  if (D.holidays.find(h=>h.date===date)){alert("Holiday already exists on this date.");return;}
+  D.holidays.push({date,name});
+  document.getElementById("h-date").value="";
+  document.getElementById("h-name").value="";
+  renderHols(); renderEmployees(); save();
 };
 
-window.removeHoliday = async function(idx) {
-  const d = await getData();
-  const sorted = d.holidays.slice().sort((a, b) => a.date.localeCompare(b.date));
-  const target = sorted[idx];
-  d.holidays = d.holidays.filter(h => !(h.date === target.date && h.name === target.name));
-  await saveData(d);
-  renderHolidays(); renderEmployees();
+window.removeHol = (i) => {
+  const sorted=D.holidays.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const t=sorted[i];
+  D.holidays=D.holidays.filter(h=>!(h.date===t.date&&h.name===t.name));
+  renderHols(); renderEmployees(); save();
 };
 
-function renderEmployeeManagement() {
-  const d = cache; if (!d) return;
-  document.getElementById("emp-manage-list").innerHTML = d.employees.map((emp, i) =>
-    '<div class="manage-emp-row"><input value="' + emp.name + '" onchange="updateEmpName(' + i + ', this.value)" placeholder="Name"><input value="' + (emp.role || "") + '" onchange="updateEmpRole(' + i + ', this.value)" placeholder="Role" style="max-width:120px"><button class="btn btn-sm btn-danger" onclick="removeEmployee(' + i + ')">X</button></div>'
+function renderEmpMgmt() {
+  if (!D) return;
+  document.getElementById("emp-manage").innerHTML=D.employees.map((e,i)=>
+    `<div class="mng-row">
+      <input value="${e.name}" placeholder="Name" onchange="updName(${i},this.value)">
+      <input value="${e.role||""}" placeholder="Role" style="max-width:110px" onchange="updRole(${i},this.value)">
+      <button class="btn btn-sm btn-d" onclick="removeEmp(${i})">✕</button>
+    </div>`
   ).join("");
 }
 
-window.updateEmpName = async function(i, val) {
-  const d = await getData(); d.employees[i].name = val; await saveData(d); renderEmployees();
+window.updName  = (i,v)=>{D.employees[i].name=v; renderEmployees(); save();};
+window.updRole  = (i,v)=>{D.employees[i].role=v; save();};
+window.removeEmp= (i)=>{
+  if (!confirm("Remove employee? Attendance records stay.")) return;
+  D.employees.splice(i,1); renderEmpMgmt(); renderEmployees(); populateEmpFilter(); save();
 };
-window.updateEmpRole = async function(i, val) {
-  const d = await getData(); d.employees[i].role = val; await saveData(d);
-};
-window.removeEmployee = async function(i) {
-  if (!confirm("Remove this employee? Their attendance records will remain.")) return;
-  const d = await getData(); d.employees.splice(i, 1); await saveData(d);
-  renderEmployeeManagement(); renderEmployees(); populateFilterEmp();
-};
-window.addEmployee = async function() {
-  const d = await getData();
-  const avColors = ["av-a", "av-b", "av-c"];
-  d.employees.push({ id: "e" + Date.now(), name: "New Employee", role: "Staff", av: avColors[d.employees.length % 3] });
-  await saveData(d);
-  renderEmployeeManagement(); renderEmployees(); populateFilterEmp();
+window.addEmployee=()=>{
+  const avs=["av-a","av-b","av-c","av-d"];
+  D.employees.push({id:"e"+Date.now(),name:"New Employee",role:"Staff",av:avs[D.employees.length%4]});
+  renderEmpMgmt(); renderEmployees(); populateEmpFilter(); save();
 };
 
-window.changePin = async function() {
-  const newPin = document.getElementById("new-pin").value.trim();
-  const msg = document.getElementById("pin-msg");
-  if (!/^\d{4}$/.test(newPin)) { msg.style.color = "var(--danger)"; msg.textContent = "PIN must be exactly 4 digits."; return; }
-  const d = await getData(); d.pin = newPin; await saveData(d);
-  document.getElementById("new-pin").value = "";
-  msg.style.color = "var(--accent)"; msg.textContent = "PIN updated successfully.";
-  setTimeout(() => { msg.textContent = ""; }, 3000);
+window.changePin=()=>{
+  const np=document.getElementById("new-pin").value.trim();
+  const msg=document.getElementById("pin-msg");
+  if (!/^\d{4}$/.test(np)){msg.style.color="var(--danger)";msg.textContent="Must be exactly 4 digits.";return;}
+  D.pin=np;
+  document.getElementById("new-pin").value="";
+  msg.style.color="var(--accent)"; msg.textContent="PIN updated!";
+  setTimeout(()=>msg.textContent="",3000);
+  save();
 };
 
-window.exportExcel = async function() {
-  const d = await getData();
-  const empMap = {};
-  d.employees.forEach(e => { empMap[e.id] = e; });
-  const wb = XLSX.utils.book_new();
+// ─── EXPORT ──────────────────────────────────────────────
+window.exportExcel=()=>{
+  if (!D) return;
+  const em={}; D.employees.forEach(e=>{em[e.id]=e;});
+  const wb=XLSX.utils.book_new();
 
-  var attRows = [["Employee","Role","Date","Day","Clock In","Clock Out","Hours Worked","Status"]];
-  d.attendance.slice().sort((a,b) => b.date.localeCompare(a.date)).forEach(r => {
-    var emp = empMap[r.empId] || { name: r.empId, role: "" };
-    var dateObj = new Date(r.date + "T00:00:00");
-    var holiday = d.holidays.find(h => h.date === r.date);
-    var status = holiday ? "Holiday" : r.clockOut ? "Present" : r.clockIn ? "In Progress" : "Absent";
-    attRows.push([emp.name, emp.role||"", dateObj.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}), dateObj.toLocaleDateString("en-IN",{weekday:"long"}), r.clockIn||"", r.clockOut||"", calcHours(r.clockIn,r.clockOut)||"", status]);
+  const r1=[["Employee","Role","Date","Day","Clock In","Clock Out","Hours","Status"]];
+  D.attendance.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{
+    const e=em[r.empId]||{name:r.empId,role:""};
+    const d=new Date(r.date+"T00:00:00");
+    const hol=D.holidays.find(h=>h.date===r.date);
+    r1.push([e.name,e.role||"",
+      d.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}),
+      d.toLocaleDateString("en-IN",{weekday:"long"}),
+      r.clockIn||"",r.clockOut||"",calcHours(r.clockIn,r.clockOut)||"",
+      hol?"Holiday":r.clockOut?"Present":r.clockIn?"In Progress":"Absent"]);
   });
-  var ws1 = XLSX.utils.aoa_to_sheet(attRows);
-  ws1["!cols"] = [22,14,14,12,10,10,14,12].map(w => ({ wch: w }));
-  XLSX.utils.book_append_sheet(wb, ws1, "Attendance Log");
+  const ws1=XLSX.utils.aoa_to_sheet(r1);
+  ws1["!cols"]=[20,14,14,12,10,10,10,12].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws1,"Attendance Log");
 
-  var months = {};
-  d.attendance.forEach(r => {
-    var mo = r.date.slice(0,7); if (!months[mo]) months[mo] = {};
-    var emp = empMap[r.empId]; if (!emp) return;
-    if (!months[mo][emp.name]) months[mo][emp.name] = { present:0, hours:0 };
-    if (r.clockIn) months[mo][emp.name].present++;
-    var h = calcHours(r.clockIn, r.clockOut);
-    if (h) { var m = h.match(/(\d+)h(?:\s*(\d+)m)?/); if (m) months[mo][emp.name].hours += parseInt(m[1]) + (parseInt(m[2]||0)/60); }
+  const mos={};
+  D.attendance.forEach(r=>{
+    const mo=r.date.slice(0,7); const e=em[r.empId]; if(!e)return;
+    if(!mos[mo])mos[mo]={}; if(!mos[mo][e.name])mos[mo][e.name]={p:0,h:0};
+    if(r.clockIn)mos[mo][e.name].p++;
+    const h=calcHours(r.clockIn,r.clockOut);
+    if(h){const m=h.match(/(\d+)h(?:\s*(\d+)m)?/);if(m)mos[mo][e.name].h+=+m[1]+(+m[2]||0)/60;}
   });
-  var sumRows = [["Month","Employee","Days Present","Total Hours"]];
-  Object.keys(months).sort().reverse().forEach(mo => {
-    Object.keys(months[mo]).forEach(name => {
-      var p = mo.split("-");
-      sumRows.push([new Date(+p[0],+p[1]-1,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"}), name, months[mo][name].present, Math.round(months[mo][name].hours*10)/10]);
-    });
+  const r2=[["Month","Employee","Days Present","Total Hours"]];
+  Object.keys(mos).sort().reverse().forEach(mo=>{
+    const[yr,mn]=mo.split("-");
+    const lbl=new Date(+yr,+mn-1,1).toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+    Object.keys(mos[mo]).forEach(name=>r2.push([lbl,name,mos[mo][name].p,Math.round(mos[mo][name].h*10)/10]));
   });
-  var ws2 = XLSX.utils.aoa_to_sheet(sumRows);
-  ws2["!cols"] = [20,22,14,12].map(w => ({ wch: w }));
-  XLSX.utils.book_append_sheet(wb, ws2, "Monthly Summary");
+  const ws2=XLSX.utils.aoa_to_sheet(r2);
+  ws2["!cols"]=[20,20,14,12].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws2,"Monthly Summary");
 
-  var holRows = [["Date","Day","Holiday Name"]];
-  d.holidays.slice().sort((a,b) => a.date.localeCompare(b.date)).forEach(h => {
-    var o = new Date(h.date+"T00:00:00");
-    holRows.push([o.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}), o.toLocaleDateString("en-IN",{weekday:"long"}), h.name]);
+  const r3=[["Date","Day","Holiday Name"]];
+  D.holidays.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(h=>{
+    const o=new Date(h.date+"T00:00:00");
+    r3.push([o.toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}),
+      o.toLocaleDateString("en-IN",{weekday:"long"}),h.name]);
   });
-  var ws3 = XLSX.utils.aoa_to_sheet(holRows);
-  ws3["!cols"] = [16,14,24].map(w => ({ wch: w }));
-  XLSX.utils.book_append_sheet(wb, ws3, "Holidays");
+  const ws3=XLSX.utils.aoa_to_sheet(r3);
+  ws3["!cols"]=[16,14,24].map(w=>({wch:w}));
+  XLSX.utils.book_append_sheet(wb,ws3,"Holidays");
 
-  XLSX.writeFile(wb, "attendance_" + today() + ".xlsx");
+  XLSX.writeFile(wb,"attendance_"+today()+".xlsx");
 };
 
-// Init
-initLiveDate();
-getData().then(() => renderEmployees());
+// ─── LIVE DATE ───────────────────────────────────────────
+(function(){
+  const el=document.getElementById("live-date");
+  const upd=()=>el.textContent=new Date().toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"short",year:"numeric"});
+  upd(); setInterval(upd,60000);
+})();
+
+// ─── TAB LISTENERS (avoids inline onclick + module scope issue) ──
+document.getElementById("tab-attendance").addEventListener("click", function() {
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("section-attendance").classList.add("active");
+  this.classList.add("active");
+});
+document.getElementById("tab-admin").addEventListener("click", function() {
+  document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("section-admin").classList.add("active");
+  this.classList.add("active");
+  if (adminUnlocked) renderAdmin();
+});
+
+// ─── START ───────────────────────────────────────────────
+boot();
 </script>
 </body>
 </html>
